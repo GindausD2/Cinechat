@@ -12,7 +12,7 @@ import { playableSource } from "../src/lib/media";
 import { playbackSnapshot } from "../src/lib/playback";
 import { controlPlayback, sendMessage, sendReaction, deleteMessage } from "../src/lib/live";
 import type { RoomEvent } from "../src/lib/events";
-import { sendDueReminders } from "../src/lib/reminders";
+import { sendDueReminders, sendDueReminderEmails } from "../src/lib/reminders";
 import { authorizeAudience } from "../src/lib/realtime-audience";
 import { touchPresence, removePresence, presenceSnapshot } from "../src/lib/presence";
 import { startDueScreenings, finishDueScreenings } from "../src/lib/screenings";
@@ -217,7 +217,7 @@ const heartbeat = setInterval(() => {
   })().finally(() => { heartbeatRunning = false; });
 }, 10000);
 const privacyCleanup = setInterval(() => { void privacyMaintenanceTick().catch(() => console.error("Privacy maintenance failed; the next tick will retry.")); }, 60000);
-const reminders = setInterval(() => { void sendDueReminders().catch(() => console.error("Screening reminder delivery failed.")); }, 60000);
+const reminders = setInterval(() => { void Promise.all([sendDueReminders(), sendDueReminderEmails()]).catch(() => console.error("Screening reminder delivery failed.")); }, 60000);
 let startingScreenings = false;
 const premieres = setInterval(() => {
   if (startingScreenings) return; startingScreenings = true;

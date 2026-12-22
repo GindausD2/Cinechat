@@ -12,6 +12,6 @@ export const GET = api(async request => {
 });
 export const POST = api(async request => {
   const user = await requireUser(); await rateLimit(`reminder-write:${user.id}`, 30, 60);
-  const { roomId, enabled } = z.object({ roomId: roomIdSchema, enabled: z.boolean() }).parse(await jsonBody(request));
-  return setReminder(roomId, user, enabled, regionForRequest(request.headers));
+  const { roomId, enabled, emailRequested } = z.object({ roomId: roomIdSchema, enabled: z.boolean(), emailRequested: z.boolean().optional() }).parse(await jsonBody(request));
+  return setReminder(roomId, user, enabled, regionForRequest(request.headers), emailRequested);
 });

@@ -34,9 +34,11 @@ export const POST = api(async request => {
     if (!existing) await db.friendship.create({ data: { senderId: user.id, receiverId: targetId } });
     await notify(targetId, "friend-request", `${user.name} sent you a friend request`, "/community", `friend:${user.id}:${targetId}`, user.id);
   } else if (action === "accept") {
-    const result = await db.friendship.updateMany({ where: { senderId: targetId, receiverId: user.id, status: "PENDING" }, data: { status: "ACCEPTED" } });
-    if (!result.count) throw new AppError(404, "Friend request not found.");
-    await notify(targetId, "friend-accepted", `${user.name} accepted your friend request`, "/community", undefined, user.id);
+    await db.$transaction(async tx => {
+      const result = await tx.friendship.updateMany({ where: { senderId: targetId, receiverId: user.id, status: "PENDING" }, data: { status: "ACCEPTED" } });
+      if (!result.count) throw new AppError(404, "Friend request not found.");
+      await tx.notification.create({ data: { userId: targetId, actorId: user.id, type: "friend-accepted", title: `${user.name} accepted your friend request`, href: "/community" } });
+    });
   } else if (action === "decline") await db.friendship.deleteMany({ where: { senderId: targetId, receiverId: user.id, status: "PENDING" } });
   else await db.friendship.deleteMany({ where: { OR: [{ senderId: user.id, receiverId: targetId }, { senderId: targetId, receiverId: user.id }] } });
   return { saved: true };

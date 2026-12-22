@@ -8,7 +8,10 @@ export function mailAvailable() {
 }
 export async function sendMail(to: string, subject: string, text: string) {
   if (process.env.SMTP_URL) {
-    await nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.EMAIL_FROM, to, subject, text });
+    const url = new URL(process.env.SMTP_URL);
+    url.searchParams.set("connectionTimeout", "15000"); url.searchParams.set("greetingTimeout", "15000"); url.searchParams.set("socketTimeout", "45000");
+    const transport = nodemailer.createTransport(url.toString());
+    try { await transport.sendMail({ from: process.env.EMAIL_FROM, to, subject, text }); } finally { transport.close(); }
     return;
   }
   if (process.env.NODE_ENV !== "production" && process.env.EMAIL_DEV_OUTBOX === "true") {

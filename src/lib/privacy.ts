@@ -1,6 +1,6 @@
 import { ageAt } from "./security";
 
-export const POLICY_VERSION = "2026-10-22";
+export const POLICY_VERSION = "2026-12-22";
 export const DELETION_TOKEN_MINUTES = 15;
 
 // A service access rule, not a declaration of the age of consent in every country.

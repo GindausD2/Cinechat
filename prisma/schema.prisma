@@ -442,11 +442,17 @@ model ScreeningReminder {
   roomId String
   userId String
   sentAt DateTime?
+  emailRequested Boolean @default(false)
+  emailSentAt DateTime?
+  emailClaimedAt DateTime?
+  emailAttempts Int @default(0)
+  region String? @db.VarChar(2)
   room   CinemaRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
   user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([roomId, userId])
   @@index([sentAt, roomId])
+  @@index([emailRequested, emailSentAt, emailClaimedAt])
 }
 
 model Notification {

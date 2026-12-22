@@ -1,3 +1,4 @@
+import { POLICY_VERSION } from "../../src/lib/privacy";
 import "dotenv/config";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -22,7 +23,7 @@ test("registration acknowledgements are explicit, versioned and free of optional
   expect(await db.user.findUnique({ where: { email: input.email } })).toBeNull();
   const id = await accountViaApi(page, username);
   const freshProfile = await db.profile.findUniqueOrThrow({ where: { userId: id } }); expect(freshProfile.publicProfile).toBe(false); expect(freshProfile.allowFriendRequests).toBe(false);
-  const records = await db.policyAcceptance.findMany({ where: { userId: id } }); expect(records).toHaveLength(1); expect(records[0].version).toBe("2026-10-22");
+  const records = await db.policyAcceptance.findMany({ where: { userId: id } }); expect(records).toHaveLength(1); expect(records[0].version).toBe(POLICY_VERSION);
   const repeated = await page.request.post("/api/account/policies", { headers, data: { acceptTerms: true, acknowledgePrivacy: true, ageEligible: true } }); expect(repeated.ok()).toBe(true);
   expect(await db.policyAcceptance.count({ where: { userId: id } })).toBe(1);
   const cookies = await page.context().cookies(); const session = cookies.find(v => v.name === "authjs.session-token"); expect(session?.httpOnly).toBe(true); expect(session?.sameSite).toBe("Lax"); expect(session!.expires * 1000 - Date.now()).toBeLessThanOrEqual(14 * 86400000);
@@ -204,6 +205,6 @@ test("accounts without policy acknowledgement complete profile and preserve thei
   await guest.getByRole("button", { name: "Save acknowledgement" }).click(); await expect(guest).toHaveURL(new RegExp("/settings\\?returnTo="));
   await guest.getByLabel("Username", { exact: true }).fill(guestName); await guest.getByLabel("Date of birth").fill("1990-01-01"); await guest.getByRole("button", { name: "Save changes", exact: true }).click(); await expect(guest).toHaveURL(url);
   await guest.getByRole("button", { name: "Join screening" }).click(); await expect(guest).toHaveURL(`/cinemas/${roomId}`); await expect(guest.getByLabel("Chat message")).toBeEnabled();
-  expect(await db.policyAcceptance.count({ where: { userId: guestId, version: "2026-10-22" } })).toBe(1);
+  expect(await db.policyAcceptance.count({ where: { userId: guestId, version: POLICY_VERSION } })).toBe(1);
  } finally { await a.close(); await b.close(); await db.$disconnect(); }
 });

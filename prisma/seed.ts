@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { catalogSeed } from "../src/lib/catalog";
 import { verifiedCreditSeed, tonPortrait } from "../src/lib/credit-catalog";
+import { creditBiography } from "../src/lib/credit-biography";
 const db = new PrismaClient();
 async function main() {
   for (const item of catalogSeed) {
@@ -13,7 +14,10 @@ async function main() {
   for (const credit of verifiedCreditSeed) people.set(credit.personSlug, [...(people.get(credit.personSlug) || []), credit]);
   for (const [slug, credits] of people) {
     const first = credits[0], title = catalogSeed.find(movie => movie.id === first.movieId)!.title;
-    await db.person.upsert({ where: { slug }, create: { slug, name: first.name, biography: `${first.name} is credited as ${first.job.toLowerCase()} on ${title}.`, professions: [...new Set(credits.map(credit => credit.job))], sourceUrl: first.sourceUrl, verifiedAt: first.verifiedAt, ...(slug === "ton-roosendaal" ? tonPortrait : {}) }, update: {} });
+    const biography = creditBiography(first.name, credits, catalogSeed);
+    await db.person.upsert({ where: { slug }, create: { slug, name: first.name, biography, professions: [...new Set(credits.map(credit => credit.job))], sourceUrl: first.sourceUrl, verifiedAt: first.verifiedAt, ...(slug === "ton-roosendaal" ? tonPortrait : {}) }, update: {} });
+    // Upgrade only the exact previous generated sentence; retain operator edits.
+    await db.person.updateMany({ where: { slug, biography: `${first.name} is credited as ${first.job.toLowerCase()} on ${title}.` }, data: { biography } });
   }
   for (const { name: _name, ...credit } of verifiedCreditSeed) {
     void _name;

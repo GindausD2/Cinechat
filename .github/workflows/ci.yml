@@ -4,9 +4,13 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: cinechat-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:17-alpine
@@ -28,6 +32,8 @@ jobs:
       NEXT_PUBLIC_WS_URL: http://localhost:3001
       EMAIL_DEV_OUTBOX: "true"
       ALLOW_LOCAL_MEDIA: "true"
+      CINECHAT_TEST_MEDIA: "true"
+      SCREENING_EMAILS_ENABLED: "true"
       MEDIA_ALLOWED_HOSTS: download.blender.org,localhost
       REGION_DEFAULT: US
       BILLING_ENABLED: "false"
@@ -40,23 +46,28 @@ jobs:
       - name: Generate ephemeral test secrets
         run: node -e 'const c=require("crypto");const fs=require("fs");const authSecret=c.randomBytes(48).toString("hex");const realtimeSecret=c.randomBytes(48).toString("hex");console.log("::add-mask::"+authSecret);console.log("::add-mask::"+realtimeSecret);fs.appendFileSync(process.env.GITHUB_ENV,"AUTH_SECRET="+authSecret+"\nREALTIME_SECRET="+realtimeSecret+"\n");'
       - run: npm ci
+        id: install
       - run: npm run db:generate && npm run db:migrate && npm run db:seed
-      - run: npm run media:setup
       - name: Install HLS fixture encoder
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm run media:test-fixture
       - run: npm run media:hls-fixture
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: npm run lint && npm run typecheck && npm test && npm run build
+        id: build
       - run: npm run test:e2e
         env:
           E2E_PRODUCTION: "true"
       - run: npm run test:mobile
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           E2E_PRODUCTION: "true"
       - run: npm run test:responsive
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           E2E_PRODUCTION: "true"
       - run: npm audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

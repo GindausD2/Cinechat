@@ -1,5 +1,7 @@
 # CineChat V1
 
+Current release hardening, requested screening emails, dependency fixes and operational checks: [RELEASE-HARDENING.md](docs/RELEASE-HARDENING.md). Founder/provider/device requirements: [LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md). Final run results are kept in the existing draft PR.
+
 A working social cinema built with Next.js 16, React 19, TypeScript, Tailwind CSS,
 Motion, Auth.js, PostgreSQL/Prisma, Socket.IO and Redis. Original cinematic identity,
 intentional dark/light themes, licensed open-film discovery, public/private screenings and server-authoritative

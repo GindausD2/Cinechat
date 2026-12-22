@@ -127,8 +127,10 @@ mobile browser support with the actual licensed production delivery service.
 SMTP delivers verification/reset messages. The real-time service processes in-app
 screening reminders every minute. `npm run reminders` can also be invoked by a
 scheduler; deduplication makes concurrent scheduler/service runs safe. Alerts never
-reveal private rooms to unauthorized accounts. Notification delivery is in-app;
-screening-reminder email/push delivery is a future extension.
+reveal private rooms to unauthorized accounts. Notification delivery is in-app by default. Optional per-screening email requires
+`SCREENING_EMAILS_ENABLED=true`, verified email and explicit opt-in; delivery uses
+bounded leases/retries and fresh access checks. Every email has a sign-in-free
+unsubscribe link. Push delivery remains a future extension.
 
 ## Free access and legacy data
 
@@ -173,3 +175,7 @@ it explicitly marks operator-specific launch information as pending.
 ## Movie credits and theater-choice update
 
 Apply the additive `20261026000100_verified_movie_credits` migration with `npm run db:migrate`, then `npm run db:seed` to populate the approved people and credit records. Existing cast strings, films, rooms, messages and invitations are preserved; repeated credit seeds do not overwrite operator curation. No new runtime environment key or payment integration is required. See [WATCHING-EXPERIENCE.md](WATCHING-EXPERIENCE.md) for metadata/portrait sources, tested flows and remaining launch boundaries.
+
+## Current release hardening
+
+Read [RELEASE-HARDENING.md](RELEASE-HARDENING.md) for the additive optional-email migration, TLS/configuration validation, safe local backup/restore check, no-send SMTP verification and explicit synthetic test-media boundary. Use [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) for founder/provider/device approval evidence. `CINECHAT_TEST_MEDIA` must stay false for launch. No hosting or real provider credentials are provisioned by these scripts.

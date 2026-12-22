@@ -10,8 +10,23 @@ test("friendships, following, clubs, privacy, notifications and admin authorizat
   const headers = { origin: "http://localhost:3000" };
   let r = await a.request.post("/api/community", { headers, data: { action: "follow", targetId: bId } }); expect(r.ok()).toBe(true);
   r = await a.request.post("/api/community", { headers, data: { action: "request", targetId: bId } }); expect(r.ok()).toBe(true);
-  await b.goto("/community"); await expect(b.getByRole("heading", { name: "Friend requests" })).toBeVisible(); await b.getByRole("button", { name: "Accept", exact: true }).click(); await expect(b.getByText(`@sociala_${suffix}`, { exact: true }).first()).toBeVisible();
-  const notices = await a.request.get("/api/notifications"); expect(JSON.stringify(await notices.json())).toContain("accepted");
+  await b.goto("/community"); await expect(b.getByRole("heading", { name: "Friend requests" })).toBeVisible();
+  // The username is already visible in discovery before acceptance completes.
+  let releaseAcceptance!: () => void;
+  const acceptanceGate = new Promise<void>(resolve => { releaseAcceptance = resolve; });
+  await b.route("**/api/community", async route => { if (route.request().postDataJSON()?.action === "accept") await acceptanceGate; await route.continue(); });
+  const acceptedResponse = b.waitForResponse(response => response.url().endsWith("/api/community") && response.request().method() === "POST" && response.request().postDataJSON().action === "accept");
+  await b.getByRole("button", { name: "Accept", exact: true }).click();
+  try {
+    expect((await (await a.request.get("/api/notifications")).json()).notifications).not.toEqual(expect.arrayContaining([expect.objectContaining({ type: "friend-accepted" })]));
+  } finally { releaseAcceptance(); }
+  expect((await acceptedResponse).ok()).toBe(true);
+  await expect(b.getByRole("heading", { name: "Friend requests" })).toHaveCount(0);
+  const notices = await a.request.get("/api/notifications"); expect(notices.ok()).toBe(true);
+  expect((await notices.json()).notifications).toEqual(expect.arrayContaining([expect.objectContaining({ type: "friend-accepted", actorId: bId, userId: aId })]));
+  // Retrying cannot manufacture another acceptance notification.
+  expect((await b.request.post("/api/community", { headers, data: { action: "accept", targetId: aId } })).status()).toBe(404);
+  expect(await prisma.notification.count({ where: { userId: aId, type: "friend-accepted", actorId: bId } })).toBe(1);
   r = await a.request.post("/api/clubs", { headers, data: { action: "create", name: `Animation Society ${suffix}`, description: "A real community for open animated cinema.", genre: "Animation", color: "#d9e4c8" } }); expect(r.ok()).toBe(true); const clubId = (await r.json()).id;
   await b.goto(`/clubs/${clubId}`); await b.getByRole("button", { name: "Join club", exact: true }).click(); await expect(b.getByRole("button", { name: "Leave club", exact: true })).toBeVisible();
   // All accounts can join clubs without a subscription requirement.

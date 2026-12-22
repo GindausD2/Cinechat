@@ -19,7 +19,7 @@ export const GET = api(async () => {
   db.movieClub.findMany({ where: { creatorId: user.id }, select: { id: true, name: true, description: true, genre: true, createdAt: true } }),
   db.clubMembership.findMany({ where: { userId: user.id }, select: { clubId: true, joinedAt: true } }),
   db.follow.findMany({ where: { followingId: user.id }, select: { followerId: true } }),
-  db.screeningReminder.findMany({ where: { userId: user.id }, select: { roomId: true, sentAt: true } }),
+  db.screeningReminder.findMany({ where: { userId: user.id }, select: { roomId: true, sentAt: true, emailRequested: true, emailSentAt: true, emailAttempts: true, region: true } }),
   db.invitation.findMany({ where: { createdById: user.id }, select: { id: true, roomId: true, expiresAt: true, maxUses: true, uses: true, revoked: true } }),
   db.moderationAction.findMany({ where: { actorId: user.id }, select: { targetId: true, action: true, reason: true, createdAt: true } }),
   db.payment.findMany({ where: { userId: user.id }, select: { amount: true, currency: true, status: true, createdAt: true } })
