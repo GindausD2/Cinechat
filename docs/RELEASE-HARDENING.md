@@ -62,3 +62,5 @@ The responsive matrix adds the unsubscribe page and enlarged-text coverage. The 
 No infrastructure credentials, verified founder contacts, additional content rights or physical devices were available at this checkpoint. Those are remaining external tasks, not fabricated integrations. This is technical preparation, not a guarantee of legal compliance or production readiness.
 
 Exact changed paths: [RELEASE-FILES.md](RELEASE-FILES.md). The final gates include the new email-disable/SMTP-unconfigured unit checks, no-send SMTP and health smoke tests, opt-in/export and both-theme compact unsubscribe accessibility checks, and preserved browser/auth/theater regressions.
+
+CI follow-up: the moving `ubuntu-latest` image resolved to Ubuntu 26.04 (resolute); Playwright system-library installation timed out before the build/tests. The runner is now pinned to Ubuntu 24.04, supported by the locked browser package, while preserving bounded setup and failure reporting. Application code is unchanged by these CI follow-ups.
