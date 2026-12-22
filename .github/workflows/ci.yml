@@ -48,11 +48,18 @@ jobs:
       - run: npm ci
         id: install
       - run: npm run db:generate && npm run db:migrate && npm run db:seed
-      - name: Install HLS fixture encoder
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Ensure HLS fixture encoder
+        timeout-minutes: 5
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
       - run: npm run media:test-fixture
       - run: npm run media:hls-fixture
       - run: npx playwright install --with-deps chromium webkit firefox
+        timeout-minutes: 10
       - run: npm run lint && npm run typecheck && npm test && npm run build
         id: build
       - run: npm run test:e2e

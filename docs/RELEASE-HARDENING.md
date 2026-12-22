@@ -8,6 +8,8 @@ The previous GitHub run passed 33 browser cases and failed the community notific
 
 CI keeps its failure status but runs mobile/responsive suites independently after a successful build even when an earlier browser suite fails. Audit runs after successful installation. Older runs on the same branch are canceled; there is no `continue-on-error` or blanket retry hiding a failure.
 
+The first updated GitHub run remained in encoder package installation during repeated status checks. CI now reuses an installed FFmpeg and bounds encoder setup to five minutes and browser/dependency setup to ten minutes. Missing tools still fail the run; setup delays do not silently bypass tests.
+
 A fresh dependency audit on 22 December 2026 found **18 advisories (including two critical)**, although the October snapshot was clean. Compatible updates clear all 18 at this check. Notable installed versions are Next.js 16.5.3, Socket.IO 4.8.4, ws 8.23.4, cross-spawn 7.1.2 and Vite 8.4.5. Prisma remains 6.19.3; its transitive Effect dependency is pinned to compatible patched 3.22.1 rather than forcing the audit tool's suggested Prisma downgrade or replacing the database. Build, migration and application verification remain required after updating. An advisory snapshot is not a security guarantee.
 
 ## Requested screening emails
